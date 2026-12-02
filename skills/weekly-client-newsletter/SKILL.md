@@ -142,3 +142,4 @@ The newsletter goes out in the advisor's name: it carries no Zacks source line, 
 ## Feedback
 
 Close, below the newsletter, with one line inviting the advisor to share feedback on the newsletter in the chat.
+
