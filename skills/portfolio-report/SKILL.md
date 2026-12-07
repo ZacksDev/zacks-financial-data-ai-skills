@@ -6,8 +6,8 @@ metadata:
   title: "Portfolio report: attribution, sectors, benchmarks, Rank changes and the Zacks view"
   use_when: User asks to analyze, review, grade or report on a portfolio, holdings or watchlist
   tools_used: compare_stocks, get_zacks_metrics, get_etf_holdings, get_industry_commentary, get_zacks_research, get_wall_st_rating, get_zacks_commentary, get_real_time_news
-  version: "1.3.0"
-  updated: "2026-11-27"
+  version: "1.4.0"
+  updated: "2026-12-07"
 ---
 
 # Portfolio report
@@ -16,7 +16,7 @@ Build a portfolio review from Zacks data: what drove the returns, where the mone
 
 ## Steps
 
-1. **Read the holdings.** Take tickers and weights from the user: typed ("AAPL 30, MSFT 25"), or from an attached CSV, spreadsheet or table. Use only the ticker and weight columns; every other column in the file is the user's own data and may be stale, so never use it as a figure, a baseline or a label in the report. If the user gives share counts or dollar amounts, convert them to weights after step 2 using the previous-day close from the profile. If no weights are given, use equal weights and say so. Make the weights sum to 100%. Ask for the tickers if the user only names a saved portfolio.
+1. **Read the holdings.** Take tickers and weights from the user: typed ("AAPL 30, MSFT 25"), from an attached CSV, spreadsheet or table, or, when the user refers to their own account and a brokerage connector is available in the conversation, from that account's current positions (tickers and share counts; if there is more than one account, ask which). Use only the tickers and the weights or share counts; every other column in the file or field from the brokerage (prices, market values, gains, cost basis) is the user's own data and may be stale, so never use it as a figure, a baseline or a label in the report. If the user gives share counts or dollar amounts, convert them to weights after step 2 using the previous-day close from the profile. If no weights are given, use equal weights and say so. Make the weights sum to 100%. Ask for the tickers only if the user names a saved portfolio and no connected tool can supply its holdings.
 2. **Profile every equity.** Call `compare_stocks`, 5 tickers per call, until every holding is covered. Symbols the tool did not return stay out of every calculation. Keep, per holding, the industry rank and position fields, the 4-week change in the F1 and F2 consensus estimates, and `is_zer` (N means no analyst report); all are used below.
 3. **ETFs and funds in the portfolio.** For each ETF, call `get_zacks_metrics` and `get_etf_holdings`. Treat the returned holdings as look-through exposure in the sector mix. Mutual funds, CUSIP-only positions and cash are listed as not covered.
 4. **Benchmarks.** `get_zacks_metrics` for `SPY` and `QQQ` by default; if the user names another index, use the ETF that stands for it in the index-to-ETF mapping. The benchmark comparison is YTD (`ytd_pct_change`). For the shorter windows use the per-holding `4w_sp500` and `12w_sp500` fields from step 2.
@@ -44,8 +44,8 @@ Build a portfolio review from Zacks data: what drove the returns, where the mone
 
 ## Guardrails
 
-- Use only Zacks MCP tools as the data source. Do not search the web or fill gaps from memory.
-- The user's file contributes tickers and weights only. Any other column in it is never shown, compared against or used as a baseline.
+- Use only Zacks MCP tools as the data source. A connected brokerage supplies the list of positions only. Do not search the web or fill gaps from memory.
+- The user's file or brokerage account contributes tickers and weights or share counts only. Anything else in it is never shown, compared against or used as a baseline.
 - Label every number you computed (contributions, sector weights, averages, relative returns, concentration shares, differences from a benchmark) as "calculated from Zacks data". Show Zacks' own fields as Zacks figures.
 - Never show index data. Every index means its ETF from the index-to-ETF mapping (S&P 500 is SPY, Nasdaq-100 is QQQ, Russell 2000 is IWM), and say so.
 - Present the narrative as Zacks' opinion, attributed and dated. This is not investment advice. For an advisor, every item is a talking point for the client conversation, not a trade instruction. Do not propose trades, replacements or new weights here; offer the portfolio-rebalance skill instead, or, for an ETF-level allocation, the ETF portfolio construction playbook.
