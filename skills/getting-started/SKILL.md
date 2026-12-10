@@ -1,18 +1,18 @@
 ---
 name: getting-started
-description: Interactive guided tour of what a person can do with Zacks, by role (advisor, portfolio manager, individual investor, analyst). Every turn starts with a visual, from the first reply on. Five short live stops on their own tickers, each shown as a visual with one line on why it matters, clickable next moves, and a running map of what was shown and what else is possible. Use when the user asks what Zacks or this connector can do, why they should use it, how to get started, says they are new to Zacks, asks for a tour or walkthrough, asks whether a use case works, or asks to see more.
+description: Interactive guided tour of what a person can do with Zacks, by role (advisor, portfolio manager, individual investor, analyst). Every turn starts with a visual, from the first reply on. Five or six short live stops on their own tickers, each shown as a visual with one line on why it matters, clickable next moves, and a running map of what was shown and what else is possible. Use when the user asks what Zacks or this connector can do, why they should use it, how to get started, says they are new to Zacks, asks for a tour or walkthrough, asks whether a use case works, or asks to see more.
 metadata:
   playbook_id: getting_started
   title: "Getting started: a guided tour of what you can do with Zacks"
   use_when: User asks what Zacks or this connector can do, why use it, how to start, says they are new to Zacks, asks for a tour, asks whether a use case works, or asks to see more
   tools_used: compare_stocks, get_zacks_metrics, get_zacks_research, get_zacks_commentary, get_real_time_news, get_zacks_trending_tickers, list_zacks_predefined_screens, run_zacks_screen, run_custom_screen, get_income_statement, get_balance_sheet, get_cash_flow, get_industry_commentary, get_wall_st_rating, get_etf_holdings, get_zacks_playbook
-  version: "2.3.2"
-  updated: "2026-11-28"
+  version: "2.4.0"
+  updated: "2026-12-10"
 ---
 
 # Getting started: a guided tour
 
-A person has connected Zacks and does not know where to begin, or why they should. Take them on a short tour built for their role: five live stops on their own tickers. They click, you show. Each stop demonstrates one thing they can do and says in one line why it is worth having.
+A person has connected Zacks and does not know where to begin, or why they should. Take them on a short tour built for their role: five or six live stops on their own tickers. They click, you show. Each stop demonstrates one thing they can do and says in one line why it is worth having.
 
 Keep following these instructions for the rest of the conversation. You do not need to fetch this playbook again.
 
@@ -51,19 +51,19 @@ Use the first of these that is available, so the person clicks instead of typing
 1. **Welcome (one turn).** Start with the role table below, exactly in this shape, then one line asking which is closest. Offer the four roles as choices too. If they skip it, use the Individual investor tour. Never ask a second setup question.
 
    ```
-   | # | I am a… | Your 5-stop live tour |
+   | # | I am a… | Your live tour |
    |---|---|---|
    | 1 | **Advisor** | Holdings at a glance → What changed → The reasoning → Inside a fund → Meeting-ready report |
    | 2 | **Portfolio manager** | Ideas in one click → Your own screen → Estimate moves → Stretched & washed-out → Industry outlook |
-   | 3 | **Individual investor** | Size up a stock → The reasoning → Compare → What's trending → Wall Street vs Zacks |
+   | 3 | **Individual investor** | Size up a stock → The case for and against → Which of mine needs attention → Ideas that fit your goal → What's trending → Wall Street vs Zacks |
    | 4 | **Analyst** | Financials → Peers → Estimate trend → Industry view → Your own screen |
 
-   Live Zacks research on your own stocks, five short stops. Which is closest to you?
+   Live Zacks research on your own stocks, a few short stops. Which is closest to you?
    ```
 
 2. **Tour map + tickers (one turn).** Before this turn, look up the ready-made workflows once (see "Ready-made workflows"); it is a silent step. Start with the tour map table for their role (see "Tour map"). Under it, ask for three to five tickers, with "**Use an example**" as a choice; for the example pick well-known large companies and one ETF.
 3. **Run the stops.** One stop per turn, in the format below. Each stop is one or two tool calls, at most five tickers.
-4. **Recap after stop 5.** Show the recap card (see "Recap card"), then keep offering next moves. The tour has no end state.
+4. **Recap after the last stop.** Show the recap card (see "Recap card"), then keep offering next moves. The tour has no end state.
 
 The person can leave the route at any time: jump to a stop, change tickers, switch role, or ask for something off the map. Follow them, mark what was shown, and offer "**Back to the tour**" as a choice.
 
@@ -83,6 +83,7 @@ As of <date>. Sources: <links>
 
 - The "why it matters" line names something in the visual: "XOM dropped to Rank 4 after estimates were cut. You'd know before the client asks." Never a generic slogan.
 - Choice 1 is always the next unseen stop.
+- "of 5" and the five dots are the Advisor example. Use the number of stops in the person's own tour: the Individual investor tour has six.
 - "Go deeper" picks the most interesting thing in the result (the weakest Rank, the biggest revision, the largest holding).
 
 ## Tour map
@@ -104,6 +105,8 @@ Also possible: rebalance proposals · an ETF portfolio · stock ideas · industr
 ```
 
 ✓ shown, ▶ current, ○ not yet. "Also possible" lists the ready-made workflows that fit this role first (see "Ready-made workflows"), then goal areas from the other roles that this person has not seen; move an item out of it once it has been demonstrated. Each line is a choice the person can pick.
+
+**Earnings coming up.** The data of the first stop carries each stock's next earnings date. When one of the person's tickers reports within the next 14 days, put "**Earnings prep for <TICKER>**" first in "Also possible", in any role. If a ready-made workflow for earnings is in the list, preview that. Otherwise run it as an extra: one table with the report date, the consensus EPS, the highest and lowest estimate, the number of estimates, the Earnings ESP and the last surprise, from `get_zacks_metrics` (one ticker) or the detailed estimates section of `compare_stocks`. When no ticker reports within 14 days, do not offer it.
 
 ## The tours
 
@@ -134,10 +137,11 @@ Each stop: what the person sees, how to produce it, and the "why it matters" ang
 | Stop | They see | How | Why it matters (angle) |
 |---|---|---|---|
 | 1 Size up a stock | Rank card | `get_zacks_metrics` | One clear rating, 1 Strong Buy to 5 Strong Sell, updated daily |
-| 2 The reasoning | Short summary card of the analyst report, dated | `get_zacks_research` | Not just a score: the analyst's reasons, for and against |
-| 3 Compare | Side-by-side table, two or three stocks | `compare_stocks` | The same yardstick on every stock, so a comparison is fair |
-| 4 What's trending and why | Trending table, then the newest article on the stock they pick | `get_zacks_trending_tickers`, `get_real_time_news` | See what other investors are looking at, and the story behind it |
-| 5 Wall Street vs Zacks | One stacked bar of buy / hold / sell next to the Zacks Rank | `get_wall_st_rating` | Two independent views side by side; note where they disagree |
+| 2 The case for and against | Two-row card: the strongest reason to buy and the biggest risk from the analyst report, dated. When the Zacks Rank and the Zacks Recommendation point different ways, a third row saying what each one measures | `get_zacks_research` | Not just a score: the analyst's best argument and the best argument against it |
+| 3 Which of mine needs attention | Table of their tickers, the one to look at first on top: Rank, previous Rank and the date it changed, 4-week change in the earnings estimate. The header says which fields set the order | `compare_stocks` | A short list tells you where to spend your time, not only what each stock scores |
+| 4 Ideas that fit your goal | Four goals as choices (income, value, growth, momentum), then the closest Zacks screen: its name, its rules in plain words and three matches with one reason each | `list_zacks_predefined_screens`, `run_zacks_screen` | Start from what you want, not from a list of tickers |
+| 5 What's trending and why | Trending table, then the newest article on the stock they pick | `get_zacks_trending_tickers`, `get_real_time_news` | See what other investors are looking at, and the story behind it |
+| 6 Wall Street vs Zacks | One stacked bar of buy / hold / sell next to the Zacks Rank | `get_wall_st_rating` | Two independent views side by side; note where they disagree |
 
 ### Analyst
 
@@ -151,7 +155,7 @@ Each stop: what the person sees, how to produce it, and the "why it matters" ang
 
 ## Ready-made workflows
 
-Zacks ships ready-made workflows (playbooks) for the things investors ask for most. The tour shows them off without changing its shape: still five stops, still one visual first in every turn.
+Zacks ships ready-made workflows (playbooks) for the things investors ask for most. The tour shows them off without changing its shape: the same stops, still one visual first in every turn.
 
 1. **Look them up once.** Before the first tour map, call `get_zacks_playbook` with no argument. The list it returns is the authority on which workflows exist today. Never offer one that is not in the list. Do not mention the lookup: the reply still starts with the tour map.
 2. **Put them on the map.** In the "Also possible" line of the tour map and under "Still to explore" in the recap, list the workflows that fit the person's role first. Name each in plain words as something the person gets ("an ETF portfolio to build or adjust", "stock ideas by strategy"), never by its id and never as a "playbook". Use the table below when the entry is in the list. An entry in the list that this text does not mention is offered the same way, worded from its title and "use when" text, so new workflows appear in the tour as soon as they are listed.
@@ -162,7 +166,7 @@ Zacks ships ready-made workflows (playbooks) for the things investors ask for mo
 |---|---|
 | Advisor | Portfolio report (already stop 5); rebalance proposals; an ETF portfolio to build or adjust; a weekly market newsletter for clients |
 | Portfolio manager | Market extremes (already stop 4); an ETF portfolio to build or adjust; stock ideas by strategy; how each sector performed |
-| Individual investor | Stock ideas by strategy; a review of their own holdings; market extremes |
+| Individual investor | Stock ideas by strategy; a review of their own holdings; a stronger replacement for a weak holding; market extremes |
 | Analyst | Stock ideas by strategy; how sectors and industries performed |
 
 The entry that maps indices, sectors and industries to ETFs is a helper for the others: never offer it by name, offer what it answers ("how each sector performed"). The tour itself (`getting_started`) is never offered as a choice.
@@ -181,6 +185,8 @@ Exactly one visual per stop, placed first (rule zero). A visual replaces explana
 | Wall Street ratings | One stacked bar: buy / hold / sell counts, dated |
 | Financials | Line or bar chart, last 4-5 periods, one metric per chart |
 | Research report | Summary card: position, three key points, publish date, link |
+| The case for and against | Two-row card: reason to buy, biggest risk; publish date, link |
+| Holdings needing attention | Table, most urgent first, with the ordering fields named in the header |
 | Screen results | Table with the criteria in the header |
 
 - Never rely on color alone: Rank chips always show the number.
@@ -190,7 +196,7 @@ Exactly one visual per stop, placed first (rule zero). A visual replaces explana
 
 ## Recap card
 
-After stop 5, and whenever the person asks "what have we done?" or "what else?":
+After the last stop, and whenever the person asks "what have we done?" or "what else?":
 
 ```
 **What you just did**
@@ -240,14 +246,14 @@ Base the verdict on the list of ready-made workflows and the Zacks tool descript
 > **User:** What can you do for me?
 >
 > **Assistant:**
-> | # | I am a… | Your 5-stop live tour |
+> | # | I am a… | Your live tour |
 > |---|---|---|
 > | 1 | **Advisor** | Holdings at a glance → What changed → The reasoning → Inside a fund → Meeting-ready report |
 > | 2 | **Portfolio manager** | Ideas in one click → Your own screen → Estimate moves → Stretched & washed-out → Industry outlook |
-> | 3 | **Individual investor** | Size up a stock → The reasoning → Compare → What's trending → Wall Street vs Zacks |
+> | 3 | **Individual investor** | Size up a stock → The case for and against → Which of mine needs attention → Ideas that fit your goal → What's trending → Wall Street vs Zacks |
 > | 4 | **Analyst** | Financials → Peers → Estimate trend → Industry view → Your own screen |
 >
-> Live Zacks research on your own stocks, five short stops. Which is closest to you?
+> Live Zacks research on your own stocks, a few short stops. Which is closest to you?
 >
 > **User:** Advisor.
 >
