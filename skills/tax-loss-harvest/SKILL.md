@@ -5,8 +5,8 @@ metadata:
   playbook_id: tax_loss_harvest
   title: "Tax-loss harvest helper: harvest list, grounded replacements and buy-back check"
   use_when: User asks about tax-loss harvesting, year-end loss selling, what to hold during a wash-sale window, a replacement for a stock being sold at a loss, or whether to buy a sold stock back
-  tools_used: compare_stocks, run_custom_screen, get_zacks_research, get_zacks_commentary, get_industry_commentary, get_etf_holdings, get_zacks_metrics
-  version: "0.2.0"
+  tools_used: compare_stocks, run_custom_screen, get_custom_screen_criteria, get_zacks_research, get_zacks_commentary, get_industry_commentary, get_etf_holdings, get_zacks_metrics
+  version: "0.2.1"
   updated: "2026-12-12"
 ---
 
@@ -24,23 +24,42 @@ Selling a loser is the easy part. This workflow answers the two harder questions
 
 Two entry points. Take whichever the user gives.
 
-1. A single stock ("I'm harvesting XYZ"): go straight to step 2.
+1. A single stock ("I'm harvesting XYZ"): go straight to step 2 and follow its single-stock path.
 2. A portfolio (typed, pasted, uploaded, or read from a connected brokerage): tickers are required. Cost basis, purchase date and account type are welcome when offered. The file supplies tickers, quantities and basis only; every market figure comes from the Zacks tools.
 
 Ask at most one question if it is missing and matters: "Do you have cost basis for these positions, or should I shortlist by price decline?"
 
 ## Steps
 
+Screen items. `run_custom_screen` takes item ids, not names. Use these ids as they are; no lookup is needed for them:
+
+| Item | Id |
+| --- | --- |
+| % Price Change (YTD) | 14045 |
+| % Change F2 Est. (4 weeks) | 18025 |
+| Zacks Rank | 15005 |
+| Beta | 14025 |
+| Market Cap (mil) | 12010 |
+| VGM Score | 15045 |
+| Industry | 11030 |
+
+Industry (11030) is a list item: its value must match the screener's own industry name. Call `get_custom_screen_criteria` once with `universe` "stock" and `search` "11030", and use the value that matches the position's Zacks industry. That is the only use of the lookup tool here.
+
 ### 1. Build the harvest list (portfolio entry only)
 
 - Basis supplied: unrealized loss per position = (last close - cost basis) x quantity. This is a calculation; label it so. Rank positions by loss.
-- No basis: run one `run_custom_screen` over the user's tickers with % Price Change YTD <= -10 (use the user's threshold if given), sorted by YTD ascending, returning Zacks Rank and industry. Title the list "Price-decline shortlist - confirm against your lots". For ETFs in the portfolio, read the fund's own YTD change from `get_zacks_metrics`.
+- No basis: run one `run_custom_screen` over the user's tickers with % Price Change (YTD) (14045) <= -10 (use the user's threshold if given), sorted by YTD ascending, returning Zacks Rank and industry. Title the list "Price-decline shortlist - confirm against your lots". For ETFs in the portfolio, read the fund's own YTD change from `get_zacks_metrics`.
 - Mutual funds and positions Zacks does not cover are listed as "not covered" and left out of the rest.
 - Work the top 5 by loss (or by decline) in full, including the research grounding in step 5. Give the next 5 a data-only card (steps 2-4). List the remainder in the table and offer to continue.
 
 ### 2. Triage each harvest position
 
-One `compare_stocks` call with `section = "ETR"` (5 tickers per call). From the profile take Zacks Rank with previous value and change date, YTD and 52-week price change, industry position and next earnings date. From ETR take the current-year and next-year consensus now versus 90 days ago and compute the 90-day change in each (calculation).
+`compare_stocks` takes two to five tickers, never one.
+
+- Portfolio entry: one `compare_stocks` call with `section = "ETR"` for the harvest positions (two to five tickers per call). If one position is left over, do not call it alone: take its triage fields from its step 4 call.
+- Single-stock entry: do not call `compare_stocks` on the one stock, and never add a filler ticker. Read the stock with `get_zacks_metrics` (Zacks Rank, industry, industry peers), go to step 3 for candidates, and take the triage fields below from the step 4 call, which holds the sold name and its candidates. Decide the bucket then.
+
+From the profile take Zacks Rank with previous value and change date, YTD and 52-week price change, industry position and next earnings date. From ETR take the current-year and next-year consensus now versus 90 days ago and compute the 90-day change in each (calculation).
 
 Sort each position into one bucket and say which fields decided it:
 
@@ -56,8 +75,8 @@ Never flag on price decline alone. A deep loss with a Rank 1 and rising estimate
 
 For each position, from Zacks-ranked sources only:
 
-- Peers: `compare_stocks` with `section = "PEERS"`; keep Rank 1 and 2 names.
-- Industry screen: one `run_custom_screen` on the position's Zacks Industry with Zacks Rank <= 2, returning % Price Change YTD, % Change F2 Est. (4 weeks), Beta, Market Cap and VGM Score. Add a market-cap floor near the sold name's size class when the list is long.
+- Peers: `compare_stocks` with `section = "PEERS"` when two or more harvest positions are being worked (two to five tickers per call); keep Rank 1 and 2 names. For a single stock, use the industry peers that `get_zacks_metrics` returned in step 2 and rely on the industry screen below for their Ranks.
+- Industry screen: one `run_custom_screen` with Industry (11030) equal to the position's Zacks industry and Zacks Rank (15005) <= 2, returning % Price Change (YTD) (14045), % Change F2 Est. (4 weeks) (18025), Beta (14025), Market Cap (12010) and VGM Score (15045) as columns. Add a market-cap floor near the sold name's size class when the list is long.
 - Exposure stand-in ETF: the sector or industry ETF from the `get_market_indices_benchmarks` playbook, offered as the "keep the exposure, defer the stock pick" option. Check with `get_etf_holdings` whether the sold stock is a top holding and state its weight. Skip this option when no stand-in is listed for the sector or industry.
 
 Then drop the sold company's other share classes and any security of the same issuer, mark candidates the user already holds, and keep 2-4 stock candidates plus the ETF option. If the industry has no Rank 1-2 name, say "no Zacks-ranked replacement in this industry", show the ETF option, and move to the sector only if the user agrees.
@@ -90,10 +109,12 @@ Always state the publish date next to anything taken from a report or article, a
 **Contradiction test.** A candidate is **set aside, not offered** when current Zacks research argues against it:
 
 - its `recommendation_text` is Underperform, or
-- the report gives a sell case and no buy case (`sell_summary` filled, `buy_summary` empty), or
+- the report gives a sell case and no buy case (`sell_summary` filled, `buy_summary` not filled), or
 - a commentary piece from the last 30 days takes a negative view of the stock (for example cut guidance, a failed trial, a lost customer).
 
-When the first candidate is set aside, run the same check on the next one. Two research calls per position at most; if both are set aside, report "no candidate that Zacks research supports" and show the ETF option. List every set-aside name in one line with the reason and the date, so the user sees what was excluded and why.
+A summary field counts as "not filled" when it is missing, empty or holds "N/A": live reports return the text "N/A" where there is no case. The same reading applies to `sell_summary`.
+
+When the first candidate is set aside, run the same check on the next one. Check at most two candidates per position, which makes three research reports with the sold name; if both candidates are set aside, report "no candidate that Zacks research supports" and show the ETF option. List every set-aside name in one line with the reason and the date, so the user sees what was excluded and why.
 
 A Neutral recommendation does not set a candidate aside: offer it, say Zacks' research is Neutral, and show both sides.
 
