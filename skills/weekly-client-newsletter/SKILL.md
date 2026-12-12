@@ -102,25 +102,24 @@ A table with one row per trading day and two columns.
 
 Deliver the format chosen in step 1. For a PDF, build one portrait page (two for the two-page edition), with the firm's logo and colours if the advisor supplied them, and check that nothing spills onto an extra page. If the client cannot create files, write an editable document or put the newsletter in the chat, and say so in the notes. Layout: masthead across the top; the lead sentence under it; the scoreboard on one side with the two "what drove the move" paragraphs beside it; then, across the page, either the exhibit of the week, or the other-markets paragraph and the week's balance; the next-week table; "Our view"; the footer last. The investor newsletter adds the Zacks signals section directly under the scoreboard, and leaves out the firm name, "Our view" and the disclosure. In a chat or a single-column document, keep the same order.
 
-Powered-by line: print "Powered by Zacks Investment Research" with the small Zacks logo in two places. First, in the masthead, directly below the firm's logo or name (below the title in the investor newsletter). Second, directly below the last "what drove the move" paragraph. Use the Zacks triangle icon (no wordmark), about as tall as one line of text: the file `assets/zacks-icon.svg` that ships with this skill, also served at https://raw.githubusercontent.com/ZacksDev/zacks-financial-data-ai-skills/main/skills/weekly-client-newsletter/assets/zacks-icon.svg. If the logo cannot be loaded, or the format is plain text, print the words alone. Never draw, recreate or alter the logo.
+Powered-by line: print "Powered by Zacks Investment Research" once, in the footer at the end of the page, with the Zacks triangle icon before the words. Keep it very small and never dominant: the icon is no taller than the footer text, and the line is in the same small print as the rest of the footer. It never appears in the masthead or beside the firm's logo: the newsletter is the advisor's. Use the icon file `assets/zacks-icon.svg` that ships with this skill, also served at https://raw.githubusercontent.com/ZacksDev/zacks-financial-data-ai-skills/main/skills/weekly-client-newsletter/assets/zacks-icon.svg. If the icon cannot be loaded, or the format is plain text, print the words alone. Never draw, recreate or alter the logo.
 
-Footer: set it in small print, the smallest size that is still readable (about 7 point in a PDF), so that it takes as little of the page as possible. It holds the data as-of date, one method line (market figures are price changes of the ETFs named, not index returns; what is a calculation), one line on what the Zacks Rank is, and in the advisor newsletter the disclosure. The source list is never on the page: it goes below the newsletter.
+Footer: set it in small print, the smallest size that is still readable (about 7 point in a PDF), so that it takes as little of the page as possible. It holds the data as-of date, one method line (market figures are price changes of the ETFs named, not index returns; what is a calculation), one line on what the Zacks Rank is, in the advisor newsletter the disclosure, and last the powered-by line. The source list is never on the page: it goes below the newsletter.
 
 | Block | Limit |
 |---|---|
-| Masthead: firm, "Weekly market note", week covered, data as-of date, the powered-by line | 3 lines |
+| Masthead: firm, "Weekly market note", week covered, data as-of date | 2 lines |
 | Lead: what happened this week and the main reason | 1 sentence, 30 words |
 | Market scoreboard, gains and losses marked by colour if the client can | 16 rows |
 | Stocks: what drove the move | 110 words |
 | Bonds and the economy: what drove the move | 80 words |
-| Powered-by line, below the "what drove the move" paragraphs | 1 line |
 | Exhibit of the week, only when the week calls for one | 1 chart or small table |
 | Other markets, only without an exhibit | 50 words |
 | The week's balance, only without an exhibit | 40 words |
 | Zacks signals (investor newsletter) | 5 items, 120 words |
 | What to expect next week | 5 rows |
 | Our view (advisor newsletter): the advisor's view in 2 to 4 sentences, or the placeholder | 60 words |
-| Footer, in small print: data as-of date, the method line, one line on what the Zacks Rank is, and in the advisor newsletter the disclosure | 4 lines |
+| Footer, in small print: data as-of date, the method line, one line on what the Zacks Rank is, in the advisor newsletter the disclosure, and the powered-by line with the small icon | 5 lines |
 
 The two-page edition adds two tables and no prose: the eleven sector ETFs, and a model table (ticker, company, Zacks Rank, 1-week change, next earnings date).
 
@@ -153,12 +152,12 @@ Below the newsletter, outside it, give the advisor four things: a request to con
 - Keep the work bounded: four ETF screen calls, at most four stock screens, two news calls, one trending call, two industry commentary calls, one dividend call, one insider call, and compare_stocks only for names whose Rank changed.
 - The earnings screen gives a stock's price change over the week, not its move after the report: write "over the week". Calling a result outstanding, or a move "against the result", is a reading of the Zacks surprise and price figures: label it as a calculation in the footer's method line.
 - The exhibit of the week shows only figures the tools returned in this run. A sector chart is a chart of the sector ETFs: each is the closest ETF to its sector, never the sector itself.
-- The powered-by line is the only Zacks credit in the newsletter. Use the Zacks logo only from the file the instructions name; never draw, recreate or alter it.
+- The powered-by line is the only Zacks credit in the newsletter. It appears once, in the footer, very small. Use the Zacks logo only from the file the instructions name; never draw, recreate or alter it.
 - This is not investment advice.
 
 ## Sources and citation
 
-The newsletter carries the line "Powered by Zacks Investment Research" in the two places step 6 names. It carries no article titles, no zacks.com links and no source list. Beyond that line, Zacks is named only where the item is Zacks' own (the Zacks Rank, a Zacks industry outlook, attention on zacks.com). Below the newsletter, for the user only: one "Sources:" section in the format the tools specify, with every ETF and stock shown, every screen used and every article used with its publish date.
+The newsletter carries the line "Powered by Zacks Investment Research" once, in the small-print footer, as step 6 sets out. It carries no article titles, no zacks.com links and no source list. Beyond that line, Zacks is named only where the item is Zacks' own (the Zacks Rank, a Zacks industry outlook, attention on zacks.com). Below the newsletter, for the user only: one "Sources:" section in the format the tools specify, with every ETF and stock shown, every screen used and every article used with its publish date.
 
 ## Feedback
 
