@@ -1,13 +1,13 @@
 ---
 name: stock-ideas
-description: Find interesting stock picks from Zacks data, organised by strategy - hidden gems, quality the ratings have not caught up with, fresh upgrades, momentum leaders, blue-chip income, contrarian rebounds, Zacks-versus-Street disagreements, theme and industry leaders, and names Zacks analysts single out in articles. Use when the user asks for stock ideas, stock picks, interesting stocks, opportunities, gems, "what should I look at", or the best stocks in an industry or theme.
+description: Find interesting stock ideas from Zacks data, organised by strategy - hidden gems, quality the ratings have not caught up with, fresh upgrades, momentum leaders, blue-chip income, contrarian rebounds, Zacks-versus-Street disagreements, theme and industry leaders, and names Zacks analysts single out in articles. Use when the user asks for stock ideas or a list of ideas by strategy, interesting stocks, opportunities, gems, "what should I look at", or the best stocks in an industry or theme.
 metadata:
   playbook_id: stock_ideas
   title: "Stock ideas: screens, contradicting signals and Zacks commentary by strategy"
-  use_when: "User asks for stock ideas, stock picks, interesting stocks, opportunities or gems, or the best stocks in an industry or theme"
+  use_when: "User asks for stock ideas or a shortlist of ideas by strategy, interesting stocks, opportunities or gems, or the best stocks in an industry or theme. For a researched pick of a few stocks, use pick_me_a_stock"
   tools_used: list_zacks_predefined_screens, run_zacks_screen, run_custom_screen, get_custom_screen_criteria, get_industry_commentary, get_zacks_commentary, compare_stocks
-  version: "1.4.0"
-  updated: "2026-11-27"
+  version: "1.4.1"
+  updated: "2026-12-12"
 ---
 
 # Stock ideas
