@@ -6,7 +6,7 @@ metadata:
   title: "Weekly market newsletter: a one-page market note for an advisor's clients or for an active investor"
   use_when: "User asks to write, draft, design, update or schedule a weekly or periodic market newsletter, market note, market update or client letter, whether an advisor sends it to clients or an investor reads it themselves"
   tools_used: get_zacks_playbook, run_custom_screen, get_custom_screen_criteria, get_real_time_news, get_zacks_trending_tickers, get_industry_commentary, compare_stocks, get_dividend_announcements, get_insider_buying
-  version: "0.6.0"
+  version: "0.6.1"
   updated: "2026-12-12"
 ---
 
