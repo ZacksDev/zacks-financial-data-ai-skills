@@ -6,13 +6,13 @@ metadata:
   title: "Portfolio rebalance: flagged holdings, Zacks-ranked candidates and proposed weights"
   use_when: User asks to rebalance, reposition, upgrade or find replacements for holdings in a portfolio
   tools_used: compare_stocks, get_zacks_trending_tickers, run_custom_screen, get_custom_screen_criteria, get_industry_commentary, get_zacks_research, get_zacks_commentary
-  version: "0.3.0"
-  updated: "2026-11-27"
+  version: "0.3.1"
+  updated: "2026-12-12"
 ---
 
 # Portfolio rebalance
 
-Turn a reviewed portfolio into a set of rebalance proposals for the advisor or investor to decide on: which holdings are flagged and why, which Zacks-covered candidates could replace them, and what the portfolio would look like after. Everything here is a proposal built from Zacks data and labelled as such; suitability, taxes, timing and execution belong to the advisor. To change exposure with ETFs rather than replace individual holdings, use the ETF portfolio construction playbook.
+Turn a reviewed portfolio into a set of rebalance proposals for the advisor or investor to decide on: which holdings are flagged and why, which Zacks-covered candidates could replace them, and what the portfolio would look like after. Everything here is a proposal built from Zacks data and labelled as such; suitability, taxes, timing and execution belong to the advisor. To change exposure with ETFs rather than replace individual holdings, use the ETF portfolio construction playbook. When the user's reason for replacing a holding is to realize a tax loss, use the tax-loss harvest playbook instead.
 
 ## Inputs
 
