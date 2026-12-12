@@ -5,8 +5,8 @@ metadata:
   playbook_id: weekly_client_newsletter
   title: "Weekly market newsletter: a one-page market note for an advisor's clients or for an active investor"
   use_when: "User asks to write, draft, design, update or schedule a weekly or periodic market newsletter, market note, market update or client letter, whether an advisor sends it to clients or an investor reads it themselves"
-  tools_used: get_zacks_playbook, run_custom_screen, get_real_time_news, get_zacks_trending_tickers, get_industry_commentary, compare_stocks, get_dividend_announcements, get_insider_buying
-  version: "0.6.0"
+  tools_used: get_zacks_playbook, run_custom_screen, get_custom_screen_criteria, get_real_time_news, get_zacks_trending_tickers, get_industry_commentary, compare_stocks, get_dividend_announcements, get_insider_buying
+  version: "0.6.1"
   updated: "2026-12-12"
 ---
 
@@ -30,6 +30,31 @@ Ask for these in one message (a choice card if the client has one). Skip anythin
 | Disclosure (advisor newsletter) | "[Firm disclosure]" placeholder |
 
 The list is a model or a focus list, not one client's account. If the advisor pastes account data, use the ticker symbols only. In the investor newsletter, skip the settings marked advisor newsletter.
+
+## Screen items
+
+`run_custom_screen` takes item ids, not names. Use these ids as they are; no lookup is needed for them. Call `get_custom_screen_criteria` only if the tool rejects one.
+
+| Universe | Item | Id |
+|---|---|---|
+| ETF | Performance 1W (%) | 1042 |
+| ETF | Performance 1M (%) | 1040 |
+| ETF | Performance YTD (%) | 1050 |
+| Stock | Last EPS Report Date (yyyymmdd) | 17050 |
+| Stock | Last EPS Surprise (%) | 17005 |
+| Stock | % Price Change (1 Week) | 14030 |
+| Stock | Next EPS Report Date (yyyymmdd) | 17055 |
+| Stock | Q1 Consensus Est. | 19015 |
+| Stock | Earnings ESP | 17060 |
+| Stock | Market Cap (mil) | 12010 |
+| Stock | COM/ADR/Canadian | 11045 |
+| Stock | Zacks Rank | 15005 |
+| Stock | Zacks Rank Change Indicator | 15010 |
+| Stock | VGM, Momentum and Value Scores | 15045, 15040, 15030 |
+| Stock | PEG Ratio | 22020 |
+| Stock | % Change F1 Est. (4 weeks) | 18020 |
+
+A screen needs at least one condition. For an ETF screen over a ticker list, use Performance 1W (%) >= -100, which keeps every ticker.
 
 ## Step 2: market scoreboard
 
