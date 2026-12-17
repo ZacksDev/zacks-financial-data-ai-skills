@@ -4,7 +4,7 @@ description: Narrow the Zacks stock universe to about five names that fit a stra
 metadata:
   playbook_id: strategy_shortlist
   title: "Strategy shortlist: stocks that fit your strategy and hold up against their industry"
-  use_when: "User asks to screen for attractive stocks for a strategy or mandate (income, growth and income, small/mid cap, a sector to fill), for quality at a reasonable price, for names that stand out against their industry, for replacements that fit a portfolio's policy, or whether one stock fits their strategy (for example "stocks for my income strategy", "does this stock fit my strategy"). For a researched pick with a moat assessment use pick_me_a_stock; to browse strategies use stock_ideas"
+  use_when: "User asks to screen for attractive stocks for a strategy or mandate (income, growth and income, small/mid cap, a sector to fill), for quality at a reasonable price, for names that stand out against their industry, for replacements that fit a portfolio's policy, or whether one stock fits their strategy (for example 'stocks for my income strategy' or 'does this stock fit my strategy'). For a researched pick with a moat assessment use pick_me_a_stock; to browse strategies use stock_ideas"
   tools_used: run_custom_screen, get_custom_screen_criteria, compare_stocks, get_zacks_research, get_real_time_news, show_zacks_screener
   version: "0.5.0"
   updated: "2026-12-17"
