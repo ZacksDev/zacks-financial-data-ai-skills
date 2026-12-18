@@ -6,7 +6,7 @@ metadata:
   title: "Strategy shortlist: stocks that fit your strategy and hold up against their industry"
   use_when: "User asks for a screened shortlist of stocks for an investment strategy or mandate (income, growth and income, small/mid cap, a sector to fill), for quality at a reasonable price, for stocks that stand out against their industry, or how one stock measures against a strategy's criteria (for example 'stocks for my income strategy' or 'how does this stock measure against my strategy'). For a short researched list of stocks use pick_me_a_stock; to browse strategies use stock_ideas"
   tools_used: run_custom_screen, get_custom_screen_criteria, compare_stocks, get_zacks_research, get_real_time_news, show_zacks_screener
-  version: "0.5.1"
+  version: "0.5.2"
   updated: "2026-12-18"
 ---
 
@@ -29,9 +29,9 @@ Ask once: which strategy, any size range, any sector or group to fill or avoid, 
 
 Three special cases:
 
-- **One ticker.** Skip Stages 1 to 3. Run one custom screen with the ticker as the starting universe, every check as a column and no check as a condition, then Stages 4 to 6.
+- **One ticker.** Skip Stages 1 to 3. Run one custom screen with the ticker as the starting universe and every check as a column. The screen needs at least one condition, so use a neutral one (last close [14005] >= 0) and no check as a condition. Then Stages 4 to 6.
 - **A group that spans several industries** (for example "luxury" or "AI infrastructure"). The sector and industry items take one value each, so define the group as a ticker list and use it as the starting universe. Ask the user for the tickers, or use a thematic list that covers it.
-- **A small group (under about 50 names).** Skip the count-only runs. Fetch every row once with all the Stage 2 and Stage 3 items as columns and apply the cuts on the rows. Aim for the best third of the group, not for 15 to 25 names.
+- **A small group (under about 50 names).** Skip the count-only runs. Fetch every row once with all the Stage 2 and Stage 3 items as columns and a neutral condition (last close [14005] >= 0), then apply the cuts on the rows. Keep the usual cuts; if fewer than about a third of the judged names pass, relax the tighter cut once and say so. Do not aim for 15 to 25 names.
 
 ## Stage 1: clean universe (count only)
 
@@ -43,20 +43,20 @@ One custom screen, read the total, fetch no rows: common stock [11045 = COM], la
 - Factor 2, earnings yield: P/E (F1) [22010] between 5 and the cut. The floor of 5 removes peak-earnings cyclicals. Earnings yield (1 / P/E) is a calculation.
 - Set each cut so that about the top third of the universe passes, by reading match counts and moving the value (two or three count-only runs). Starting points: ROI >= 11, P/E (F1) <= 14.
 - Require both. Read the count before fetching anything.
-- **Not judged.** A name with no ROI or no P/E on file (common for non-US names) fails these conditions silently. When the starting universe is the user's own list or group, compare the rows returned with the tickers sent and list the missing ones as "not judged: return or earnings data not available", never as failures.
+- **Not judged.** A name with no ROI or no P/E on file (common for non-US names) fails these conditions silently. When the starting universe is the user's own list or group, list every name that comes back with an empty ROI or P/E, and every ticker sent that did not come back, as "not judged: return or earnings data not available", never as failures.
 
 ## Stage 3: the checks (to 15-25 names)
 
 Two kinds of check, treated differently:
 
 - **Gates** (screen conditions, every name must pass): Zacks Rank [15005] <= 3; the strategy conditions from Stage 0.
-- **Scored checks** (columns, not conditions, so they can be counted): F1 estimate change over 4 weeks [18020] >= 0; average EPS surprise over 4 quarters [17015] >= 0; % rating Strong Buy or Buy [16075] >= 65 (around 50 is noncommittal); number of brokers in rating [16010] >= 3; dividend yield [25005] (for a second-strategy test).
+- **Scored checks** (columns, not conditions, so they can be counted): F1 estimate change over 4 weeks [18020] >= 0; average EPS surprise over 4 quarters [17015] >= 0; % rating Strong Buy or Buy [16075] >= 65 (around 50 is noncommittal); number of brokers in rating [16010] >= 3. That is four scored checks. Also fetch dividend yield [25005] as a column: it is not scored, it shows whether a name meets a second strategy.
 
 Run the gates, tighten the Stage 2 cuts if more than about 25 remain, then fetch at most 25 rows with the scored checks as columns. On the rows:
 
 - Count the scored checks each name passes (calculated). Drop names passing fewer than half. A name that also meets another strategy's conditions from the same columns (for example Core plus a yield >= 3) goes up the list.
 - No more than three names from one industry.
-- Flag, do not hide: negative equity (ROE below zero with high ROI), fewer than 5 brokers (conviction % is weak evidence), ADRs. If the strategy asked for financials or utilities, label them "different yardstick".
+- Flag, do not hide: negative equity (ROE below zero with high ROI), fewer than 5 brokers (conviction % is weak evidence), ADRs (go by the company name as well as the COM/ADR item, which misses some). If the strategy asked for financials or utilities, label them "different yardstick".
 
 ## Stage 4: against its own industry (to about 5)
 
@@ -96,7 +96,7 @@ For the user's ticker or the name they pick from the shortlist. Same order every
 
 ## Output
 
-1. **Shortlist first**: one table, about five names: ticker, industry, type, scored checks passed (for example 4 of 5), return on capital, forward P/E, conviction %, yield where relevant. As-of date and the strategy used.
+1. **Shortlist first**: one table, about five names: ticker, industry, type, scored checks passed (for example 3 of 4), return on capital, forward P/E, conviction %, yield where relevant. As-of date and the strategy used.
 2. **The funnel**: counts per stage and the rule that cut most.
 3. **Per name, three lines**: why it is here (checks and type), the strongest evidence against, what to watch.
 4. **Cut late and not judged**: three to five names cut late with the reason, and any names not judged.
