@@ -1,24 +1,24 @@
 ---
 name: strategy-shortlist
-description: Narrow the Zacks stock universe to about five names that fit a strategy (core, income, growth and income, or a size or sector fill) and hold up against their own industry - two factors (return on capital and earnings yield), gates and scored checks on estimates, surprises and broker conviction, a comparison with the industry, an attempt to disconfirm each name, and an optional one-page decision brief on a single stock. Use when the user asks to screen for attractive stocks for a strategy or mandate, for stocks for an income strategy, for quality at a reasonable price, for names that stand out against their industry, for replacements that fit a portfolio's policy, or whether one stock fits their strategy.
+description: Screen the Zacks stock universe down to about five names that meet a strategy's criteria (core, income, growth and income, or a size or sector fill) and compare each with its own industry - two factors (return on capital and earnings yield), gates and scored checks on estimates, surprises and broker ratings, an industry comparison, a review of the evidence against each name, and an optional one-page research brief on a single stock. Use when the user asks for a screened shortlist of stocks for an investment strategy or mandate, for stocks for an income strategy, for quality at a reasonable price, for stocks that stand out against their industry, or how one stock measures against a strategy's criteria.
 metadata:
   playbook_id: strategy_shortlist
   title: "Strategy shortlist: stocks that fit your strategy and hold up against their industry"
-  use_when: "User asks to screen for attractive stocks for a strategy or mandate (income, growth and income, small/mid cap, a sector to fill), for quality at a reasonable price, for names that stand out against their industry, for replacements that fit a portfolio's policy, or whether one stock fits their strategy (for example 'stocks for my income strategy' or 'does this stock fit my strategy'). For a researched pick with a moat assessment use pick_me_a_stock; to browse strategies use stock_ideas"
+  use_when: "User asks for a screened shortlist of stocks for an investment strategy or mandate (income, growth and income, small/mid cap, a sector to fill), for quality at a reasonable price, for stocks that stand out against their industry, or how one stock measures against a strategy's criteria (for example 'stocks for my income strategy' or 'how does this stock measure against my strategy'). For a short researched list of stocks use pick_me_a_stock; to browse strategies use stock_ideas"
   tools_used: run_custom_screen, get_custom_screen_criteria, compare_stocks, get_zacks_research, get_real_time_news, show_zacks_screener
-  version: "0.5.0"
-  updated: "2026-12-17"
+  version: "0.5.1"
+  updated: "2026-12-18"
 ---
 
 # Strategy shortlist
 
-Numbers first, opinions last. No single rule picks a stock: a name earns a place when several independent checks agree, and it is always judged against its own industry and against the strategy it is for. The result is a shortlist, a one-stock decision brief, or both, for the user to judge.
+Numbers first, opinions last. No single rule picks a stock: a name earns a place when several independent checks agree, and it is always judged against its own industry and against the strategy it is for. The result is a shortlist, a one-stock research brief, or both. It is research for the user to judge, not a recommendation.
 
 The tools explain themselves. This playbook only sets the order, the checks and the reasoning. Every threshold is a starting point: change it to hit the stage size and say which one changed. Screen item ids are given in brackets; use `get_custom_screen_criteria` only for an item or a value not listed here.
 
 ## Stage 0: the brief (one question, can be skipped)
 
-Ask once: which strategy, any size range, any sector or group to fill or avoid, tickers already held, and which result the user wants: a shortlist of about five names, a decision brief on one stock (the user's ticker or the top of the list), or both. No answer means "Core" and a shortlist; state that assumption at the top of the answer.
+Ask once: which strategy, any size range, any sector or group to fill or avoid, tickers already held, and which result the user wants: a shortlist of about five names, a research brief on one stock (the user's ticker or the top of the list), or both. No answer means "Core" and a shortlist; state that assumption at the top of the answer.
 
 | Strategy | What changes |
 |---|---|
@@ -82,17 +82,17 @@ If fewer than three names survive, go back once to the stage that cut the most, 
 
 From the same report: reasons to sell and risks, with the report date, and whether the Zacks recommendation in the report differs from today's Zacks Rank (a Rank worse than the report's view is a flag). A return on invested capital below the industry median removes the "quality" claim, whatever the screen value says. `get_real_time_news` for anything since the report. For Income, check payout ratio and whether cash-flow conversion is below the company's own norm. Remove a name when the evidence attacks the reason it is on the list.
 
-## Stage 6: decision brief (one stock, one page)
+## Stage 6: research brief (one stock, one page)
 
 For the user's ticker or the name they pick from the shortlist. Same order every time:
 
-1. **Stance and why, in two sentences**: fits the strategy, fits with reservations, or does not fit.
+1. **Result and why, in two sentences**: meets the strategy's criteria, meets them with reservations, or does not meet them.
 2. **Checks**: each gate and scored check, passed or failed, with its value.
 3. **Against its industry**: type, return on capital and multiple against the industry, with dates.
 4. **What analysts are doing**: conviction now and 12 weeks ago, revisions up and down.
-5. **Strategy fit**: for Income, yield, payout ratio and cash-flow conversion; for a fill, size and sector.
+5. **Strategy criteria**: for Income, yield, payout ratio and cash-flow conversion; for a fill, size and sector.
 6. **The case against**: the two or three strongest points from Zacks research and news, dated.
-7. **What would change the stance**.
+7. **What would change the result**.
 
 ## Output
 
@@ -101,20 +101,20 @@ For the user's ticker or the name they pick from the shortlist. Same order every
 3. **Per name, three lines**: why it is here (checks and type), the strongest evidence against, what to watch.
 4. **Cut late and not judged**: three to five names cut late with the reason, and any names not judged.
 5. **Visuals**, as set out below.
-6. **Decision brief**, when asked for (Stage 6).
+6. **Research brief**, when asked for (Stage 6).
 7. **Next step**: a brief on another name, the same screen under another strategy, a sector fill, or the Stage 3 screen opened in the Zacks screener view (`show_zacks_screener`, where the client has it) so the user can adjust the checks.
 
 ## Visuals
 
-Only where the client can draw charts; otherwise the tables carry the same content. At most two visuals with a shortlist and one with a decision brief. A visual has to show something the table does not.
+Only where the client can draw charts; otherwise the tables carry the same content. At most two visuals with a shortlist and one with a research brief. A visual has to show something the table does not.
 
 | Visual | When | What it shows |
 |---|---|---|
 | Funnel | Every shortlist from the full universe | One bar per stage with its count and the rule that cut most. Skip it for one ticker or a small group |
 | Shortlist map | Three or more names | Scatter: forward P/E across, return on capital up, one labelled point per name, marked by type. Leave out names with a provisional return, or show them hollow |
 | Checks grid | Shortlist, when the map is not used | Names down, gates and scored checks across, each cell passed or failed |
-| Stock against industry | Decision brief | Two pairs of bars, stock beside industry: forward P/E (both from the EGR read) and, where the report gives it, return on capital with the report date |
-| Conviction trend | Decision brief, in place of the bars when it is the story | % rated Strong Buy or Buy now and 4, 8 and 12 weeks ago |
+| Stock against industry | Research brief | Two pairs of bars, stock beside industry: forward P/E (both from the EGR read) and, where the report gives it, return on capital with the report date |
+| Conviction trend | Research brief, in place of the bars when it is the story | % rated Strong Buy or Buy now and 4, 8 and 12 weeks ago |
 
 Rules for every visual:
 
@@ -133,7 +133,7 @@ Rules for every visual:
 - Never show index data; any market comparison uses the stand-in ETF.
 - Read counts before fetching rows, and never fetch a list longer than the stage needs.
 - "Not judged" and "provisional" are stated, never hidden and never treated as a fail or a pass.
-- The decision brief gives a stance and the reasons, never a position size or an instruction to trade.
+- The research brief reports how a stock measures against the stated criteria and why. It never says whether the stock suits the user, gives a position size or tells anyone to buy or sell.
 - A shortlist for the user's judgement. Not investment advice.
 
 ## Sources and citation
@@ -142,4 +142,4 @@ One "Sources:" section, in the format the tools specify: every stock shown with 
 
 ## Feedback
 
-Close with one line inviting the user to say whether the shortlist fits their strategy.
+Close with one line inviting the user to share feedback on the shortlist in the chat.
